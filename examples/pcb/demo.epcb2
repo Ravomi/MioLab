@@ -1,0 +1,24 @@
+{"type": "DOCHEAD", "id": "doc"}||{"docType": "PCB"}|
+{"type": "ATTR", "id": "refBUZZER1"}||{"parentId": "objBUZZER1", "key": "Designator", "value": "BUZZER1"}|
+{"type": "ATTR", "id": "refQ1"}||{"parentId": "objQ1", "key": "Designator", "value": "Q1"}|
+{"type": "ATTR", "id": "refSW1"}||{"parentId": "objSW1", "key": "Designator", "value": "SW1"}|
+{"type": "ATTR", "id": "refSW2"}||{"parentId": "objSW2", "key": "Designator", "value": "SW2"}|
+{"type": "ATTR", "id": "refSW3"}||{"parentId": "objSW3", "key": "Designator", "value": "SW3"}|
+{"type": "ATTR", "id": "refU1"}||{"parentId": "objU1", "key": "Designator", "value": "U1"}|
+{"type": "ATTR", "id": "refU5"}||{"parentId": "objU5", "key": "Designator", "value": "U5"}|
+{"type": "PAD_NET", "id": "[\"PAD_NET\", \"objSW3\", \"1\", \"p1\"]"}||{"padNet": "N_BTN_LEFT"}|
+{"type": "PAD_NET", "id": "[\"PAD_NET\", \"objU5\", \"18\", \"p18\"]"}||{"padNet": "N_BTN_LEFT"}|
+{"type": "PAD_NET", "id": "[\"PAD_NET\", \"objSW2\", \"1\", \"p1\"]"}||{"padNet": "N_BTN_MID"}|
+{"type": "PAD_NET", "id": "[\"PAD_NET\", \"objU5\", \"17\", \"p17\"]"}||{"padNet": "N_BTN_MID"}|
+{"type": "PAD_NET", "id": "[\"PAD_NET\", \"objSW1\", \"1\", \"p1\"]"}||{"padNet": "N_BTN_RIGHT"}|
+{"type": "PAD_NET", "id": "[\"PAD_NET\", \"objU5\", \"16\", \"p16\"]"}||{"padNet": "N_BTN_RIGHT"}|
+{"type": "PAD_NET", "id": "[\"PAD_NET\", \"objQ1\", \"1\", \"p1\"]"}||{"padNet": "N_LCD_BACKLIGHT"}|
+{"type": "PAD_NET", "id": "[\"PAD_NET\", \"objU5\", \"15\", \"p15\"]"}||{"padNet": "N_LCD_BACKLIGHT"}|
+{"type": "PAD_NET", "id": "[\"PAD_NET\", \"objU1\", \"4\", \"p4\"]"}||{"padNet": "N_LCD_CS"}|
+{"type": "PAD_NET", "id": "[\"PAD_NET\", \"objU5\", \"6\", \"p6\"]"}||{"padNet": "N_LCD_CS"}|
+{"type": "PAD_NET", "id": "[\"PAD_NET\", \"objU1\", \"6\", \"p6\"]"}||{"padNet": "N_LCD_CLK"}|
+{"type": "PAD_NET", "id": "[\"PAD_NET\", \"objU5\", \"3\", \"p3\"]"}||{"padNet": "N_LCD_CLK"}|
+{"type": "PAD_NET", "id": "[\"PAD_NET\", \"objU1\", \"5\", \"p5\"]"}||{"padNet": "N_LCD_MOSI"}|
+{"type": "PAD_NET", "id": "[\"PAD_NET\", \"objU5\", \"5\", \"p5\"]"}||{"padNet": "N_LCD_MOSI"}|
+{"type": "PAD_NET", "id": "[\"PAD_NET\", \"objBUZZER1\", \"1\", \"p1\"]"}||{"padNet": "N_BTN_SPK"}|
+{"type": "PAD_NET", "id": "[\"PAD_NET\", \"objU5\", \"4\", \"p4\"]"}||{"padNet": "N_BTN_SPK"}|
