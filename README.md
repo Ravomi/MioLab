@@ -4,7 +4,7 @@
 
 改版后按键失灵，先查固件的 GPIO 还是拆机测量？MioLab 从外设焊盘沿 PCB 网络找到主控焊盘，按板级配置换算 GPIO，再核对固件头文件。CLI 给出差异和退出码，桌面寻呼机用按键禁用、显示空白等方式解释差异。
 
-[30 秒演示视频（MP4）](https://github.com/Ravomi/MioLab/raw/main/docs/demo.mp4) · [嘉立创工程格式](https://github.com/easyeda/easyeda-eprj3-format)
+[36 秒中文排错演示：从错配到修复（MP4）](https://github.com/Ravomi/MioLab/raw/main/docs/demo.mp4) · [嘉立创工程格式](https://github.com/easyeda/easyeda-eprj3-format)
 
 ![MioLab 动态演示：正常操作、按键错配和时钟缺失](docs/preview.gif)
 
@@ -34,7 +34,7 @@ viewer/miolab report.json
 |引脚错配|`./miolab examples/demo.eprj3 examples/wrong.h --json > wrong.json`|退出 1，BTN_LEFT 预期 0，实际 8|PREV 禁用|
 |时钟缺失|`./miolab examples/demo.eprj3 examples/missing.h --json > missing.json`|退出 1，LCD_CLK 预期 4，实际 null|屏幕无文字|
 
-例如 `viewer/miolab wrong.json`。去掉 `--json` 查看人读报告。`python3 test.py -v` 自动检查三例的返回码和关键字段。复录视频用 `./demo.sh`，另需 Pillow、fontconfig、等宽字体及支持 libx264 的 FFmpeg。脚本会重新生成 `build/` 下的演示帧和 `docs/` 下的演示文件。视频为自动操作真实预览器，右侧叠加检查数据。
+例如 `viewer/miolab wrong.json`。去掉 `--json` 查看人读报告。`python3 test.py -v` 自动检查三例的返回码和关键字段。复录视频用 `./demo.sh`，另需 Pillow、fontconfig、等宽字体、简体中文字体（如 Noto Sans CJK）及支持 libx264 的 FFmpeg。脚本会重新生成 `build/` 下的演示帧和 `docs/` 下的演示文件。GIF 展示三种状态。MP4 使用 CLI 实际输出追踪 BTN_LEFT，生成 build/fixed.h 并重新检查，最后同步对比两份报告驱动的预览器。
 
 ## 接入自己的工程
 
