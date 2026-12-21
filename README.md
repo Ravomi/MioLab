@@ -52,3 +52,20 @@ viewer/miolab report.json
 - 实测嘉立创官方 `easyeda-eprj3-format` 的 `example/eprj3-example`：解析到 24 个有网络的焊盘。该例没有寻呼机主控，仅用于验证格式读取。
 - 本地对照 JasonYANG170 的 EDA-Pager 寻呼机 `.epro2` 和下载附件 `include/config.h`，8 项匹配。附件按键为 0/1/2，背光为 3，与网页片段不同。Linux 下在临时源码副本为 `Speaker.h` 添加指向 `speaker.h` 的兼容链接后，独立 `pio run` 成功。未烧录或实板验证。第三方工程、模型和固件不随仓库分发。
 - 本仓库新建检查器与 Qt 程序化投影模型，未打包 Mio、RavomIO 或其他现成仿真器。三条演示消息是本地样例，控件反馈是基于检查结果的示意，不是物理故障预测。当前不从 PCB 自动生成外壳，不执行 ESP32 固件，不模拟真实 LTE、总线时序或模拟电路。换板可复用 CLI，界面仅对应寻呼机配置中的八个宏。
+
+## PCB 立体模型（独立桌面查看器）
+
+使用 Python 3.12、uv 和带 OpenGL/GLU 的桌面环境。下面的路径需换成本地实际文件，仓库的最小引脚夹具没有板框。
+
+```sh
+uv venv --python 3.12 build/pcb-env
+uv pip install --python build/pcb-env/bin/python -r requirements-pcb.txt
+PY=build/pcb-env/bin/python
+$PY pcb3d.py board.epro2 --glb build/board.glb --png build/top.png
+$PY pcb3d.py build/board.glb --back --png build/back.png
+$PY pcb3d.py build/board.glb
+# 也可打开嘉立创导出的 OBJ 装配件，将 MTL 和贴图保留在原相对路径
+$PY pcb3d.py assembly.obj
+```
+
+拖动旋转、滚轮缩放。工程输入沿用 `.epro2`、`.epcb2`、`.eprj3` 读取入口。按第 11 层闭合线段和圆弧重建单板，生成基板、双面走线与焊盘五组几何，GLB 使用米。默认基板厚 1.6 mm，可用 `--thickness 1.2` 调整。颜色与凸起为示意，不含铺铜、丝印或器件实体。缺少内嵌封装会列出位号并跳过，复杂孔型和自定义焊盘为近似。仅用于查看，不可作为加工数据。查看带器件的原始装配体请直接打开导出的 OBJ/GLB，不支持 STEP。此视图不执行固件。
