@@ -6,7 +6,7 @@
 
 [30 秒演示视频（MP4）](https://github.com/Ravomi/MioLab/raw/main/docs/demo.mp4) · [嘉立创工程格式](https://github.com/easyeda/easyeda-eprj3-format)
 
-![按键错配：SW3.1 连接 GPIO0，固件却定义为 GPIO8，PREV 被禁用](docs/preview.png)
+![MioLab 动态演示：正常操作、按键错配和时钟缺失](docs/preview.gif)
 
 ## 安装与运行
 

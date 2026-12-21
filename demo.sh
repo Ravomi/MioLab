@@ -36,4 +36,5 @@ for i, name in enumerate(['ok','wrong','missing']):
         frame.save(out/f'{100*i+n:04}.png')
 PY
 ffmpeg -loglevel error -y -framerate 10 -i build/frames/%04d.png -frames:v 300 -vcodec libx264 -pix_fmt yuv420p -movflags +faststart -metadata comment='#嘉立创EDA AI生态热身赛' docs/demo.mp4
-cp build/frames/0105.png docs/preview.png
+# Use the first four seconds of each case for a compact looping preview.
+ffmpeg -loglevel error -y -framerate 10 -i build/frames/%04d.png -filter_complex "select='lt(n,300)*lt(mod(n,100),40)',setpts=N/(10*TB),scale=960:-2:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse=dither=none" -loop 0 docs/preview.gif
