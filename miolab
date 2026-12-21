@@ -1,0 +1,109 @@
+#!/usr/bin/env python3
+"""Read-only PCB and firmware pin contract checker."""
+import argparse
+import json
+from pathlib import Path
+import re
+import sys
+import zipfile
+from collections import defaultdict
+
+
+def source(path):
+    if path.suffix == '.eprj3':
+        json.loads(path.read_text(encoding='utf-8-sig'))
+        files = list((path.parent / 'pcb').glob('*.epcb2'))
+        if len(files) != 1:
+            raise ValueError('需要单个 PCB，请直接指定目标 .epcb2')
+        path = files[0]
+    if path.suffix == '.epro2':
+        with zipfile.ZipFile(path) as archive:
+            files = [f for f in archive.infolist() if f.filename.endswith('.epru')]
+            if len(files) != 1 or files[0].file_size > 128 * 1024**2:
+                raise ValueError('需要单个不超过 128 MiB 的 .epru')
+            return archive.read(files[0]).decode('utf-8-sig')
+    if path.suffix != '.epcb2':
+        raise ValueError('仅支持 .eprj3 / .epcb2 / .epro2')
+    return path.read_text(encoding='utf-8-sig')
+
+
+def pads(text):
+    records = {}
+    pcb = False
+    count = 0
+    for line in text.splitlines():
+        if not line.strip():
+            continue
+        header, _, payload = line.partition('||')
+        h = json.loads(header)
+        kind = h['type']
+        if kind == 'DOCHEAD':
+            pcb = json.loads(payload.removesuffix('|'))['docType'] == 'PCB'
+            count += int(pcb)
+        elif pcb and kind in ('PAD_NET', 'ATTR'):
+            key = kind, h['id']
+            data = payload.removesuffix('|')
+            if data:
+                records[key] = json.loads(data)
+            else:
+                records.pop(key, None)
+    if count != 1:
+        raise ValueError('需要恰好一个 PCB 文档')
+    refs = {a['parentId']: a['value'] for (k, _), a in records.items()
+            if k == 'ATTR' and a.get('key') == 'Designator' and a.get('value')}
+    if len(set(refs.values())) != len(refs):
+        raise ValueError('重复位号')
+    result = defaultdict(set)
+    for (kind, key), data in records.items():
+        if kind == 'PAD_NET' and data.get('padNet'):
+            _, uid, num, *_ = json.loads(key)
+            if uid in refs:
+                result[f'{refs[uid]}.{num}'].add(data['padNet'])
+    return result
+
+
+def check(board, spec, header):
+    macros = defaultdict(list)
+    clean = re.sub(r'/\*.*?\*/|//[^\n]*', ' ', header, flags=re.S)
+    for name, value in re.findall(r'^\s*#\s*define[ \t]+(\w+)[ \t]+([^\n]*)', clean, re.M):
+        macros[name].append(value.strip())
+    rows = []
+    for macro, endpoint in spec['signals'].items():
+        nets = board[endpoint]
+        hits = {f"{spec['mcu']}.{pad}": gpio for pad, gpio in spec['pad_gpio'].items()
+                if board[f"{spec['mcu']}.{pad}"] & nets}
+        expected = actual = None
+        if len(nets) == len(hits) == 1 and board[next(iter(hits))] == nets:
+            expected = next(iter(hits.values()))
+        values = macros[macro]
+        if len(values) == 1 and re.fullmatch('0|[1-9][0-9]*', values[0]):
+            actual = int(values[0])
+        rows.append(dict(macro=macro, endpoint=endpoint, nets=sorted(nets), pads=sorted(hits),
+                         expected=expected, actual=actual, ok=expected is not None and expected == actual))
+    if not rows:
+        raise ValueError('空检查表')
+    return rows
+
+
+def main():
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument('pcb', type=Path)
+    cli.add_argument('header', type=Path)
+    cli.add_argument('--profile', type=Path, default=Path(__file__).with_name('pager.json'))
+    cli.add_argument('--json', action='store_true')
+    args = cli.parse_args()
+    rows = check(pads(source(args.pcb)), json.loads(args.profile.read_text()), args.header.read_text())
+    if args.json:
+        print(json.dumps({'checks': rows}, ensure_ascii=False, indent=2))
+    else:
+        for r in rows:
+            print('PASS' if r['ok'] else 'FAIL', r['macro'], r['endpoint'], r['nets'], r['pads'],
+                  'PCB:', r['expected'], 'FW:', r['actual'])
+    return int(not all(r['ok'] for r in rows))
+
+
+if __name__ == '__main__':
+    try:
+        sys.exit(main())
+    except (OSError, KeyError, ValueError, TypeError, zipfile.BadZipFile) as exc:
+        sys.exit(f'Input error: {exc}')
